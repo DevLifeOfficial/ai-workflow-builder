@@ -1,70 +1,286 @@
-# Getting Started with Create React App
+A node-based AI workflow builder built using React, ReactFlow, Zustand, TailwindCSS, and FastAPI.
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+This project focuses on building a scalable and reusable node abstraction system while supporting dynamic workflow interactions, validation, automatic edge generation, and DAG validation.
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+# Features
 
-### `npm start`
+## Reusable BaseNode Architecture
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Created a reusable `BaseNode` abstraction to avoid duplicated logic across nodes.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Each node is configuration-driven through:
+- fields
+- handles
+- colors
+- icons
+- validation rules
 
-### `npm test`
+This makes adding new nodes fast, scalable, and maintainable.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+---
 
-### `npm run build`
+# Dynamic Variable Parsing
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The `TextNode` supports dynamic variable extraction using:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```txt
+{{variable}}
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Features:
+- Regex-based variable extraction
+- Dynamic target handle generation
+- Real-time validation
+- Automatic edge generation
+- Automatic input node creation
+- Variable badges with validation states
 
-### `npm run eject`
+Example:
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```txt
+Hello {{input_1}}
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Automatically creates:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```txt
+InputNode(input_1) → TextNode
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+---
 
-## Learn More
+# Validation System
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Implemented reusable validation support inside `BaseNode`.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Supports:
+- Required field validation
+- Regex/pattern validation
+- Real-time UI feedback
+- Submission blocking for invalid nodes
 
-### Code Splitting
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+# Custom Nodes
 
-### Analyzing the Bundle Size
+## Input Node
+Represents workflow input variables.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Outputs:
+- Value
 
-### Making a Progressive Web App
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## Text Node
+Dynamic text template node supporting:
+- Variable parsing
+- Dynamic handles
+- Automatic edge creation
 
-### Advanced Configuration
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## API Request Node
+Represents external API execution.
 
-### Deployment
+Inputs:
+- Body
+- Headers
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+Outputs:
+- Response
+- Error
 
-### `npm run build` fails to minify
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Condition Node
+Branching logic node.
+
+Supported operators:
+- Contains
+- Equals
+- Starts With
+- Ends With
+- Greater Than
+- Less Than
+
+Outputs:
+- True
+- False
+
+---
+
+## Transform Node
+Data transformation middleware.
+
+Operations:
+- Parse JSON
+- Stringify JSON
+- Uppercase
+- Lowercase
+- Trim
+- Extract Field
+
+---
+
+## Vector Search Node
+Represents semantic retrieval / RAG workflows.
+
+Inputs:
+- Query
+- Filter
+
+Outputs:
+- Results
+- Similarity Scores
+
+---
+
+## Note Node
+Workflow documentation/comment node.
+
+---
+
+# DAG Validation
+
+Integrated backend pipeline validation.
+
+The backend:
+- parses node/edge structure
+- counts nodes and edges
+- validates whether the graph is a valid DAG
+
+Example response:
+
+```json
+{
+  "num_nodes": 5,
+  "num_edges": 4,
+  "is_dag": true
+}
+```
+
+---
+
+# Tech Stack
+
+## Frontend
+- React
+- ReactFlow
+- Zustand
+- TailwindCSS
+- Lucide React
+
+## Backend
+- FastAPI
+
+---
+
+# Project Structure
+
+```bash
+src/
+├── components/
+├── constants/
+├── nodes/
+│   ├── BaseNode.js
+│   ├── inputNode.js
+│   ├── outputNode.js
+│   ├── llmNode.js
+│   ├── textNode.js
+│   └── NewNode.js
+│
+├── store.js
+├── toolbar.js
+├── ui.js
+└── submit.js
+```
+
+---
+
+# Running the Project
+
+## Frontend
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start frontend:
+
+```bash
+npm start
+```
+
+Frontend runs on:
+
+```txt
+http://localhost:3000
+```
+
+---
+
+## Backend
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Run backend:
+
+```bash
+uvicorn main:app --reload
+```
+
+Backend runs on:
+
+```txt
+http://localhost:8000
+```
+
+---
+
+# Demo Workflow
+
+Example workflow:
+
+```txt
+Input → Text → Transform → Condition → Output
+```
+
+Example variable binding:
+
+```txt
+{{input_1}}
+```
+
+Automatically creates:
+
+```txt
+InputNode(input_1) → TextNode
+```
+
+---
+
+# Design Goals
+
+The primary goal of this assessment was to build:
+- reusable node abstractions
+- scalable architecture
+- clean workflow composition
+- extensible node systems
+- dynamic graph interactions
+- maintainable frontend architecture
+
+The current system models workflow execution semantics cleanly, allowing future runtime execution layers to be added later.
+
+---
+
+# Author
+
+Ram Kumar Muthuraj
